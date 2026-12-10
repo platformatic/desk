@@ -82,6 +82,25 @@ platformatic:
         dev:
           enable: true
 
+      # Single sign-on with an OIDC provider, e.g. Microsoft Entra ID. Needs a
+      # Helm chart with SSO support: set PLT_HELM_CHART_PATH in .env to a
+      # local checkout until it is released. SSO is then the only login
+      # method: set login_methods.github.enable to false before enabling it.
+      # The provider must accept https://icc.plt/api/login/oidc/callback as a
+      # redirect URI. See profiles/README.md.
+      sso:
+        enable: false
+        connection_id: "{{ PLT_SSO_CONNECTION_ID }}"
+        issuer: "{{ PLT_SSO_ISSUER }}"                  # Entra: https://login.microsoftonline.com/<tenant id>/v2.0
+        client_id: "{{ PLT_SSO_CLIENT_ID }}"
+        client_secret: "{{ PLT_SSO_CLIENT_SECRET }}"
+        super_admin_ids: "{{ PLT_SSO_SUPER_ADMIN_IDS }}" # Entra: object ids of the first super-admins
+        correlation:
+          login_claim: oid                              # Entra; use sub for other providers
+        membership_source: claims                       # Map provider groups to teams in Settings > SSO groups
+        groups_claim: groups                            # roles, for Entra app roles
+        provisioning: mapped-groups                     # invite-only to create accounts only by invitation
+
       env:
         # Turns on the gateway route behind "Log in as" (GET /api/login/dev).
         # It bypasses authentication: local clusters only.

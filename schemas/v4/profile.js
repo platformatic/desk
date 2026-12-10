@@ -98,6 +98,34 @@ const IccSpecificSchema = Type.Object({
     client_secret: Type.Optional(Type.String()),
     valid_emails: Type.Optional(Type.String())
   }))),
+  // Maps directly to services.icc.sso in the Helm chart (chart with SSO
+  // support only). The chart validates the values when enable is true.
+  sso: Type.Optional(Type.Object({
+    enable: Type.Boolean(),
+    connection_id: Type.Optional(Type.String()),
+    issuer: Type.Optional(Type.String()),
+    client_id: Type.Optional(Type.String()),
+    client_secret: Type.Optional(Type.String()),
+    scopes: Type.Optional(Type.String()),
+    token_auth_method: Type.Optional(Type.Union([
+      Type.Literal('client_secret_basic'),
+      Type.Literal('client_secret_post'),
+      Type.Literal('none')
+    ])),
+    discovery_url: Type.Optional(Type.String()),
+    username_claim: Type.Optional(Type.String()),
+    email_claim: Type.Optional(Type.String()),
+    require_verified_email: Type.Optional(Type.Boolean()),
+    super_admin_emails: Type.Optional(Type.String()),
+    super_admin_ids: Type.Optional(Type.String()),
+    correlation: Type.Optional(Type.Object({
+      login_claim: Type.Optional(Type.String())
+    })),
+    membership_source: Type.Optional(Type.Union([Type.Literal('none'), Type.Literal('claims')])),
+    groups_claim: Type.Optional(Type.String()),
+    groups_claim_missing: Type.Optional(Type.Union([Type.Literal('refuse'), Type.Literal('empty')])),
+    provisioning: Type.Optional(Type.Union([Type.Literal('invite-only'), Type.Literal('mapped-groups')]))
+  })),
   secrets: Type.Optional(Type.Record(Type.String(), Type.String())),
   // Extra environment variables for the ICC container, appended by the
   // chart after its own. Declared here because parsing drops unknown keys.

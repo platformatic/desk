@@ -107,3 +107,29 @@ test('parse a full v4 profile', async t => {
   const result = parseProfile(profile)
   assert.deepEqual(result, profile)
 })
+
+test('SSO settings survive profile parsing', async () => {
+  const profile = await loadYamlFile(fileURLToPath(new URL('../profiles/development.yaml', import.meta.url)), {
+    PLT_SSO_CONNECTION_ID: 'entra-dev',
+    PLT_SSO_ISSUER: 'https://login.microsoftonline.com/tenant/v2.0',
+    PLT_SSO_CLIENT_ID: 'client',
+    PLT_SSO_CLIENT_SECRET: 'secret',
+    PLT_SSO_SUPER_ADMIN_IDS: 'oid-1'
+  })
+  const parsed = parseProfile(profile)
+  assert.deepEqual(parsed.platformatic.services.icc.sso, {
+    enable: false,
+    connection_id: 'entra-dev',
+    issuer: 'https://login.microsoftonline.com/tenant/v2.0',
+    client_id: 'client',
+    client_secret: 'secret',
+    super_admin_ids: 'oid-1',
+    correlation: { login_claim: 'oid' },
+    membership_source: 'claims',
+    groups_claim: 'groups',
+    provisioning: 'mapped-groups'
+  })
+
+  profile.platformatic.services.icc.sso.provisioning = 'everyone'
+  assert.throws(() => parseProfile(profile), /Validation failed/)
+})
