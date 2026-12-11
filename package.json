@@ -48,6 +48,6 @@
   },
   "devDependencies": {
     "eslint": "^9.31.0",
-    "neostandard": "^0.12.2"
+    "neostandard": "^0.14.0"
   }
 }
