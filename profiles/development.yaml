@@ -82,10 +82,9 @@ platformatic:
         dev:
           enable: true
 
-      # Single sign-on with an OIDC provider, e.g. Microsoft Entra ID. Needs a
-      # Helm chart with SSO support: set PLT_HELM_CHART_PATH in .env to a
-      # local checkout until it is released. SSO is then the only login
-      # method: set login_methods.github.enable to false before enabling it.
+      # Single sign-on with an OIDC provider, e.g. Microsoft Entra ID (Helm
+      # chart 4.6.0 or later). SSO is then the only login method: set
+      # login_methods.github.enable to false before enabling it.
       # The provider must accept https://icc.plt/api/login/oidc/callback as a
       # redirect URI. See profiles/README.md.
       sso:

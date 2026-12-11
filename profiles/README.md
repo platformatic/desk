@@ -31,9 +31,8 @@ set `PLT_HELM_CHART_PATH=/path/to/helm/chart` in Desk's local `.env`.
 ## Development single sign-on
 
 The development profile has an `sso` block under `platformatic.services.icc`,
-disabled by default. It maps directly to Helm's `services.icc.sso` values, so
-it needs a chart with SSO support: until one is released, set
-`PLT_HELM_CHART_PATH=/path/to/helm/chart` in Desk's local `.env`.
+disabled by default. It maps directly to Helm's `services.icc.sso` values,
+available from chart 4.6.0.
 
 The example is for Microsoft Entra ID, with groups mapped to ICC teams:
 

@@ -2,3 +2,4 @@
 node_modules/
 .aider*
 .mcp.json
+pnpm-lock.yaml
