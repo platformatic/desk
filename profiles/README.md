@@ -27,3 +27,33 @@ The profile maps directly to Helm's `services.icc.notifications` values. Helm
 creates the environment variables, credential Secret, and notification database
 URL using the shared database configuration. To test a local chart checkout,
 set `PLT_HELM_CHART_PATH=/path/to/helm/chart` in Desk's local `.env`.
+
+## Development single sign-on
+
+The development profile has an `sso` block under `platformatic.services.icc`,
+disabled by default. It maps directly to Helm's `services.icc.sso` values, so
+it needs a chart with SSO support: until one is released, set
+`PLT_HELM_CHART_PATH=/path/to/helm/chart` in Desk's local `.env`.
+
+The example is for Microsoft Entra ID, with groups mapped to ICC teams:
+
+1. Register an application in Entra ID (platform **Web**, not SPA) with the
+   redirect URI `https://icc.plt/api/login/oidc/callback`, a client secret,
+   and the optional ID token claims `email` and `xms_edov`. For groups, add
+   the groups claim (Group ID).
+2. Set in Desk's local `.env`:
+   - `PLT_SSO_CONNECTION_ID`, e.g. `entra-dev`;
+   - `PLT_SSO_ISSUER`: `https://login.microsoftonline.com/<tenant id>/v2.0`;
+   - `PLT_SSO_CLIENT_ID` and `PLT_SSO_CLIENT_SECRET`;
+   - `PLT_SSO_SUPER_ADMIN_IDS`: the object id of the first super-admin.
+3. In the profile, set `sso.enable` to `true` and
+   `login_methods.github.enable` to `false`: SSO is the only login method
+   when it is enabled, and the chart refuses both together.
+4. Reapply the development profile, log in at https://icc.plt as the
+   super-admin, and map groups to teams in Settings > SSO groups.
+
+For other providers, change `correlation.login_claim` to `sub` (or remove
+it), and `groups_claim` to the provider's claim. The full list of settings
+and the Entra details are in ICC's `docs/oidc-login.md` and
+`docs/sso-setup.md`.
+
