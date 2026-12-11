@@ -220,7 +220,14 @@ Per-service options include:
 ## Template variables
 
 Profile YAML supports `{{ VARIABLE }}` placeholders. They are replaced with
-values from your environment and `.env` file before the profile is parsed.
+values from your environment and Desk's `.env` file before the profile is
+parsed; a variable set in the environment wins over `.env`.
+
+A variable that is set in neither becomes an empty value, and `desk cluster up`
+lists those in a warning. Optional settings, such as the development
+notification credentials, then fall back to their defaults. The `*_REPO`
+variables of services with `hotReload: true` are required: `desk cluster up`
+stops if they are missing.
 
 Common variables:
 
@@ -254,7 +261,7 @@ Before starting a hot-reload profile:
    ```sh
    cd "$ICC_REPO" && npm run build:dev
    ```
-3. On Apple Silicon, desk automatically runs a cross-platform `pnpm install` in
+3. On non-x86 machines such as Apple Silicon, desk automatically runs a cross-platform `pnpm install` in
    the ICC repo so native modules match the Linux containers.
 
 ```sh
