@@ -158,7 +158,7 @@ directly to the Platformatic Helm chart (`platformatic/helm`).
 
 ```yaml
 platformatic:
-  chartVersion: "4.0.3-alpha1"   # optional override
+  chartVersion: "4.6.0"         # optional override
   imagePullSecret:              # optional, for private images
     registry: docker.io
     user: "{{ PULL_SECRET_USER }}"
@@ -209,8 +209,11 @@ Per-service options include:
 | `resources` | Kubernetes CPU/memory limits and requests |
 | `features` | Feature flags passed to the Helm chart |
 | `log_level` | `debug`, `info`, `warn`, or `error` |
-| `login_methods` | OAuth providers for ICC |
+| `login_methods` | ICC only: login providers (`github`, `google`, and `dev` for the development-only "Log in as") |
+| `sso` | ICC only: single sign-on with an OIDC provider (see [Development single sign-on](#development-single-sign-on)) |
+| `notifications` | ICC only: email and Slack notifications (see [Development notifications](#development-notifications)) |
 | `secrets` | ICC session and signing keys |
+| `env` | ICC only: extra environment variables, appended after the chart's own |
 | `scaler` | ICC scaler algorithm version |
 | `disableEBPFPolicies` | ebpfSandbox only — disable eBPF policy enforcement |
 
@@ -230,6 +233,9 @@ Common variables:
 | `GITHUB_OAUTH_CLIENT_ID` | ICC GitHub login |
 | `GITHUB_OAUTH_CLIENT_SECRET` | ICC GitHub login |
 | `GITHUB_OAUTH_VALID_EMAILS` | ICC GitHub login allowlist |
+| `PLT_NOTIFICATIONS_SMTP_USER` / `PLT_NOTIFICATIONS_SMTP_PASSWORD` / `PLT_NOTIFICATIONS_EMAIL_TO` | development — ICC email notifications |
+| `PLT_NOTIFICATIONS_SLACK_TOKEN` / `PLT_NOTIFICATIONS_SLACK_CHANNEL` | development — ICC Slack notifications |
+| `PLT_SSO_CONNECTION_ID` / `PLT_SSO_ISSUER` / `PLT_SSO_CLIENT_ID` / `PLT_SSO_CLIENT_SECRET` / `PLT_SSO_SUPER_ADMIN_IDS` | development — ICC single sign-on |
 | `PULL_SECRET_USER` / `PULL_SECRET_TOKEN` | Private container registry auth |
 | `PLT_HELM_CHART_PATH` | Override the Platformatic Helm chart with a local path |
 
@@ -316,13 +322,15 @@ and the Entra details are in ICC's `docs/oidc-login.md` and
 |---------|-------------|---------|
 | `lite` | skipped | Infrastructure only (Postgres, Valkey, Prometheus). Use to test ICC install scripts. |
 | `oss` | remote images | ICC, Machinist, and Workflow from published Docker images with skew protection enabled. |
-| `development` | hot reload | ICC and Machinist from local repos. General day-to-day development. |
+| `development` | hot reload | ICC, Machinist, and Workflow from local repos, with skew protection, user invites, and the dev "Log in as". Notifications and SSO are configured but disabled. General day-to-day development. |
 | `kafka` | hot reload | Same as development, plus a local Kafka chart. |
-| `skew-protection` | hot reload | ICC, Machinist, and Workflow with skew protection and Envoy Gateway routing. Use with `desk deploy --version`. |
+| `skew-protection` | hot reload | ICC, Machinist, and Workflow with skew protection and Envoy Gateway routing. |
 | `regina` | hot reload | development + a second Valkey instance (`valkey-regina`) and ebpfSandbox service. |
 
-See the main [README](../README.md) for worked examples (development, skew
-protection, and lite).
+Profiles that enable ICC skew protection (`development`, `oss`,
+`skew-protection`) make every `desk deploy` versioned; `--no-skew` deploys in
+place instead. See the main [README](../README.md) for details and worked
+examples (development, skew protection, and lite).
 
 ## Creating a custom profile
 
@@ -346,5 +354,5 @@ type, desk prints a JSON error from the schema validator. Run the schema tests
 locally:
 
 ```sh
-npm test -- tests/profile-schema.test.js
+node --test tests/profile-schema.test.js
 ```
