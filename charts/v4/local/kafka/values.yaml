@@ -4,7 +4,7 @@
 kafka:
   image:
     repository: confluentinc/cp-kafka
-    tag: "8.4.1"
+    tag: "8.4.2"
 
   clusterId: "gPJsB-TJE9oxCMwjUbji7Q"
 
